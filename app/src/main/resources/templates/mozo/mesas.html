@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mesas')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenido" id="s02">
+  <h1>Panel de mesas</h1>
+  <div th:replace="~{fragmentos :: avisos}"></div>
+  <div class="aviso info" id="mesas-sin-turno" th:unless="${turnoAbierto}">No hay un turno abierto. El cajero debe abrirlo para atender mesas.</div>
+  <div class="mesas">
+    <div th:each="m : ${mesas}" th:id="'mesa-' + ${m.numero}"
+         th:class="'mesa' + (${m.cuentaId} != null ? ' ocupada' : '') + (${m.alerta} ? ' alerta' : '')">
+      <div class="num" th:text="'Mesa ' + ${m.numero}">Mesa 1</div>
+      <small th:text="${m.capacidad} + ' personas'">4 personas</small>
+      <div th:if="${m.cuentaId == null}">
+        <span class="tag pen" th:id="'mesa-estado-' + ${m.numero}">Libre</span>
+        <form th:action="@{/mozo/mesas/{id}/abrir(id=${m.mesaId})}" method="post">
+          <button class="btn chico" th:id="'mesas-abrir-' + ${m.numero}" type="submit">Abrir mesa</button>
+        </form>
+      </div>
+      <div th:if="${m.cuentaId != null}">
+        <span class="tag" th:id="'mesa-estado-' + ${m.numero}" th:text="${@vistas.estadoCuenta(m.estado)}">Dividiendo</span>
+        <div th:text="${@vistas.soles(m.totalCentimos)}">S/ 0,00</div>
+        <div th:if="${m.efectivosPorConfirmar > 0}"><span class="tag amb" th:text="${m.efectivosPorConfirmar} + ' efectivo por confirmar'">1 efectivo</span></div>
+        <div th:if="${m.alerta}"><span class="tag mal" th:id="'mesa-alerta-' + ${m.numero}" th:text="'⚠ Sin actividad ' + ${m.minutosSinActividad} + ' min'">Sin actividad</span></div>
+        <a class="btn chico sec" th:id="'mesas-ver-' + ${m.numero}" th:href="@{/mozo/cuentas/{id}(id=${m.cuentaId})}">Ver pedido</a>
+      </div>
+    </div>
+  </div>
+</main>
+<script>setTimeout(function () { location.reload(); }, 5000);</script>
+</body>
+</html>

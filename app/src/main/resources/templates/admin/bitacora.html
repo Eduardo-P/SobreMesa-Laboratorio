@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Bitácora')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenido" id="s12">
+  <h1>Bitácora</h1>
+  <p class="tenue">Últimas 200 operaciones sensibles: turnos, correcciones, anulaciones, cierres y efectivos.</p>
+  <table id="bitacora-tabla">
+    <thead><tr><th>#</th><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Motivo</th><th>Detalle</th></tr></thead>
+    <tbody>
+      <tr th:each="f : ${filas}">
+        <td th:text="${f.id}">1</td>
+        <td th:text="${@vistas.fecha(f.fecha)}"></td>
+        <td th:text="${f.usuario}"></td>
+        <td class="bitacora-accion" th:text="${f.accion}"></td>
+        <td th:text="${f.entidad} + ' ' + ${f.entidadId}"></td>
+        <td class="bitacora-motivo" th:text="${f.motivo}"></td>
+        <td th:text="${f.detalle}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(filas)}"><td colspan="7" class="tenue">Sin registros</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

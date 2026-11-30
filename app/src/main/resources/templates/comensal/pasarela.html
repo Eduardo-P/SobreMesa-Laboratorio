@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pasarela')}"></head>
+<body>
+<div class="movil" id="s11p">
+  <div class="cab"><b>Pago en línea</b><span class="pasarela"><span class="sello">Entorno de pruebas</span></span></div>
+  <div class="cuerpo">
+    <div class="pasarela">
+      <p><span class="sello">Pasarela simulada · no se mueve dinero</span></p>
+      <p>Comercio: SobreMesa · <span th:text="'Mesa ' + ${r.mesa}">Mesa 7</span></p>
+      <p>Monto base: <b id="pasarela-monto" th:text="${@vistas.soles(r.porPagarCentimos)}">S/ 18,34</b>
+         <span th:if="${propina > 0}" th:text="'+ propina ' + ${propina} + ' %'"></span></p>
+      <form th:action="@{/c/pago}" method="post">
+        <input type="hidden" name="medio" value="PASARELA">
+        <input type="hidden" name="propina" th:value="${propina}">
+        <input type="hidden" name="partes" th:if="${partes != null}" th:value="${partes}">
+        <label for="pasarela-codigo">Código de aprobación (6 dígitos)</label>
+        <input id="pasarela-codigo" name="codigo" type="text" inputmode="numeric" maxlength="6" value="123456">
+        <button id="pasarela-autorizar" class="btn bloque" type="submit">Autorizar pago</button>
+      </form>
+    </div>
+    <a class="btn sec bloque" id="pasarela-cancelar" th:href="@{/c/pago}">Cancelar</a>
+  </div>
+</div>
+</body>
+</html>

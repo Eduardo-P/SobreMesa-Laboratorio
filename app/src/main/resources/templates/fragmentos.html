@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeza(titulo)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title th:text="${titulo} + ' · SobreMesa'">SobreMesa</title>
+  <link rel="stylesheet" th:href="@{/css/sobremesa.css}">
+</head>
+<body>
+
+<header th:fragment="barra" class="barra">
+  <span class="marca">SobreMesa</span>
+  <nav>
+    <a id="nav-mesas" th:href="@{/mozo/mesas}">Mesas</a>
+    <a id="nav-caja" th:if="${esCajero}" th:href="@{/caja}">Caja</a>
+    <a id="nav-carta" th:if="${esAdmin}" th:href="@{/admin/platos}">Carta</a>
+    <a id="nav-admin-mesas" th:if="${esAdmin}" th:href="@{/admin/mesas}">Mesas y QR</a>
+    <a id="nav-usuarios" th:if="${esAdmin}" th:href="@{/admin/usuarios}">Usuarios</a>
+    <a id="nav-bitacora" th:if="${esAdmin}" th:href="@{/admin/bitacora}">Bitácora</a>
+  </nav>
+  <span class="usuario" id="sesion-usuario" th:text="${usuarioActual}">usuario</span>
+  <form th:action="@{/logout}" method="post">
+    <button id="sesion-salir" class="btn sec chico" type="submit">Cerrar sesión</button>
+  </form>
+</header>
+
+<div th:fragment="avisos">
+  <div id="aviso-ok" class="aviso ok" th:if="${ok}" th:text="${ok}"></div>
+  <div id="aviso-error" class="aviso error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+</body>
+</html>

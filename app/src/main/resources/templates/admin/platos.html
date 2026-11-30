@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Carta')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenido" id="s06">
+  <h1>Carta</h1>
+  <div id="aviso-ok" class="aviso ok" th:if="${ok}" th:text="${ok}"></div>
+
+  <div class="tarjeta">
+    <h2>Nuevo plato</h2>
+    <form class="fila-form" th:action="@{/admin/platos}" method="post">
+      <div>
+        <label for="plato-nombre">Nombre</label>
+        <input id="plato-nombre" name="nombre" type="text" maxlength="80" th:value="${form?.nombre}">
+      </div>
+      <div>
+        <label for="plato-categoria">Categoría</label>
+        <input id="plato-categoria" name="categoria" type="text" maxlength="40" list="categorias" th:value="${form?.categoria}">
+        <datalist id="categorias"><option>Entradas</option><option>Platos</option><option>Sopas</option><option>Bebidas</option><option>Postres</option></datalist>
+      </div>
+      <div style="max-width:140px">
+        <label for="plato-precio">Precio (S/)</label>
+        <input id="plato-precio" name="precio" type="text" inputmode="decimal" placeholder="18,50" th:value="${form?.precio}">
+      </div>
+      <div class="chk">
+        <input id="plato-compartible" name="compartible" type="checkbox" value="true" th:checked="${form?.compartible}">
+        <label for="plato-compartible">Compartible</label>
+      </div>
+      <div style="flex:0"><button id="plato-guardar" class="btn" type="submit">Guardar</button></div>
+    </form>
+    <div th:if="${error}" class="err-campo"
+         th:id="${#strings.containsIgnoreCase(error, 'precio')} ? 'plato-error-precio' : (${#strings.containsIgnoreCase(error, 'nombre')} ? 'plato-error-nombre' : 'plato-error')"
+         th:text="${error}">El precio debe ser mayor que cero</div>
+  </div>
+
+  <table id="platos-tabla">
+    <thead><tr><th>Nombre</th><th>Categoría</th><th class="num">Precio</th><th>Compartible</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="p : ${platos}" th:class="${p.activo} ? '' : 'inactivo'" th:id="'plato-fila-' + ${p.id}">
+        <td class="plato-nombre-celda" th:text="${p.nombre}">Lomo saltado</td>
+        <td th:text="${p.categoria}">Platos</td>
+        <td class="num" th:text="${@vistas.soles(p.precioCentimos)}">S/ 28,00</td>
+        <td th:text="${p.compartible} ? 'Sí' : 'No'">No</td>
+        <td><span th:class="'tag ' + (${p.activo} ? 'ok' : 'pen')" th:text="${p.activo} ? 'Activo' : 'Inactivo'">Activo</span></td>
+        <td class="num">
+          <form th:action="@{/admin/platos/{id}/activo(id=${p.id})}" method="post">
+            <button class="btn chico sec" th:id="'plato-activar-' + ${p.id}" type="submit" th:text="${p.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

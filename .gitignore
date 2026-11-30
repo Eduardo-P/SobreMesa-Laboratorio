@@ -1,0 +1,27 @@
+# Control de versiones de Subversion y archivos locales
+.svn/
+CLAUDE.md
+.claude/
+
+# Compilación
+target/
+__pycache__/
+*.pyc
+
+# LaTeX (auxiliares)
+*.aux
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.lof
+*.lot
+*.synctex.gz
+docs/**/informe_overleaf/main.log
+
+# Bloqueos de LibreOffice
+.~lock.*
+
+# Documentación del curso y respaldos locales (no forman parte del software)
+docs/
+respaldos/

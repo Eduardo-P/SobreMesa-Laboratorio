@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mi cuenta')}"></head>
+<body>
+<div class="movil" id="s10">
+  <div class="cab"><b th:text="'Mesa ' + ${e.mesa}">Mesa 7</b><span id="cuenta-alias" th:text="${e.alias}">Lucía</span></div>
+  <div class="cuerpo">
+    <div th:replace="~{fragmentos :: avisos}"></div>
+    <div id="cuenta-mensaje" class="aviso error" style="display:none"></div>
+    <div id="cuenta-pagada" class="aviso ok" style="display:none">La cuenta está pagada. ¡Gracias!</div>
+
+    <!-- Modo de división (RN-07) -->
+    <div id="cuenta-modo" th:if="${e.puedeCambiarModo}">
+      <small>¿Cómo dividen la cuenta?</small>
+      <div class="segmento">
+        <form th:action="@{/c/modo}" method="post" style="flex:1;display:flex">
+          <input type="hidden" name="modo" value="CONSUMO">
+          <button id="cuenta-modo-consumo" type="submit" th:class="${e.modo == 'CONSUMO'} ? 'activo' : ''">Cada uno lo suyo</button>
+        </form>
+        <form th:action="@{/c/modo}" method="post" style="flex:1;display:flex" id="cuenta-form-iguales">
+          <input type="hidden" name="modo" value="IGUALES">
+          <input type="hidden" name="partes" id="cuenta-partes-oculto" th:value="${e.numeroPartes != null ? e.numeroPartes : #lists.size(e.comensales)}">
+          <button id="cuenta-modo-iguales" type="submit" th:class="${e.modo == 'IGUALES'} ? 'activo' : ''">Partes iguales</button>
+        </form>
+      </div>
+      <div class="fila-form" th:if="${e.modo == 'IGUALES'}">
+        <div><label for="cuenta-partes">Número de partes</label>
+          <input id="cuenta-partes" type="number" min="2" max="20" th:value="${e.numeroPartes}"></div>
+        <div style="flex:0"><button id="cuenta-partes-guardar" class="btn sec" type="button"
+            onclick="document.getElementById('cuenta-partes-oculto').value=document.getElementById('cuenta-partes').value;document.getElementById('cuenta-form-iguales').submit()">Cambiar</button></div>
+      </div>
+    </div>
+    <div th:if="${!e.puedeCambiarModo and e.modo != null}"><span class="tag" id="cuenta-modo-fijo" th:text="${e.modo == 'IGUALES'} ? ('Partes iguales · ' + ${e.numeroPartes} + ' partes') : 'Cada uno lo suyo'"></span></div>
+    <div th:if="${e.modo == null}" class="aviso info" id="cuenta-elige-modo">Elijan cómo dividir la cuenta para continuar.</div>
+
+    <!-- Ítems: en modo consumo cada uno marca lo suyo (RN-01, RN-02) -->
+    <div id="cuenta-items"></div>
+    <form th:action="@{/c/repartir-restante}" method="post" id="cuenta-form-repartir" style="display:none">
+      <button id="cuenta-repartir" class="btn sec bloque" type="submit">Repartir lo que falta entre quienes no pagaron</button>
+    </form>
+
+    <div class="resumen">
+      <div class="f"><span>Mi parte</span><span class="grande" id="cuenta-mi-parte" th:text="${@vistas.soles(e.miParteCentimos)}">S/ 0,00</span></div>
+      <div class="f"><span>Me falta pagar</span><span id="cuenta-por-pagar" th:text="${@vistas.soles(e.porPagarCentimos)}">S/ 0,00</span></div>
+      <div class="f"><span>Saldo de la mesa</span><span id="cuenta-saldo" th:text="${@vistas.soles(e.saldoCentimos)}">S/ 0,00</span></div>
+      <div class="f" id="cuenta-fila-sin-marcar"><span>Sin marcar</span><span id="cuenta-sin-marcar" th:text="${@vistas.soles(e.sinAsignarCentimos)}">S/ 0,00</span></div>
+      <div class="f"><span>Total</span><span id="cuenta-total" th:text="${@vistas.soles(e.totalCentimos)}">S/ 0,00</span></div>
+    </div>
+    <small id="cuenta-estados-titulo">¿Quién ya pagó?</small>
+    <div class="estados" id="cuenta-estados" aria-live="polite" aria-labelledby="cuenta-estados-titulo"></div>
+    <a id="cuenta-pagar" class="btn bloque" th:href="@{/c/pago}">Pagar mi parte</a>
+  </div>
+</div>
+<script th:src="@{/js/comensal.js}"></script>
+</body>
+</html>

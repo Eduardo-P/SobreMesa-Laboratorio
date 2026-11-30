@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Constancia')}"></head>
+<body>
+<div class="movil" id="s11c">
+  <div class="cab"><b th:text="'Mesa ' + ${c.mesa}">Mesa 7</b><span th:text="${c.alias}">Lucía</span></div>
+  <div class="cuerpo">
+    <h1 id="constancia-titulo" th:text="${c.estado.name() == 'POR_CONFIRMAR'} ? 'Pago registrado' : 'Pago aprobado'">Pago aprobado</h1>
+    <div class="aviso info" id="constancia-por-confirmar" th:if="${c.estado.name() == 'POR_CONFIRMAR'}">
+      Entrega el efectivo al mozo. Tu pago cuenta cuando él lo confirme.
+    </div>
+    <div class="tarjeta">
+      <div class="f"><small>Constancia interna</small> <b id="constancia-id" th:text="'N.º ' + ${c.pagoId}">N.º 1</b></div>
+      <div>Monto: <b id="constancia-monto" th:text="${@vistas.soles(c.montoCentimos)}">S/ 18,34</b></div>
+      <div>Propina: <span id="constancia-propina" th:text="${@vistas.soles(c.propinaCentimos)}">S/ 1,83</span></div>
+      <div>Total cobrado: <b id="constancia-total" th:text="${@vistas.soles(c.montoCentimos + c.propinaCentimos)}">S/ 20,17</b></div>
+      <div>Medio: <span id="constancia-medio" th:text="${@vistas.medio(c.medio)}">Pago en línea</span></div>
+      <div>Estado: <span id="constancia-estado" th:text="${@vistas.estadoPago(c.estado)}">Aprobado</span></div>
+      <div th:if="${c.referencia != null}">Operación: <span id="constancia-referencia" th:text="${c.referencia}">SIM-0000</span></div>
+      <div>Fecha y hora: <span id="constancia-fecha" th:text="${@vistas.fecha(c.fecha)}">01/12/2026 20:15</span></div>
+    </div>
+    <div class="resumen"><div class="f"><span>Saldo de la mesa</span><span class="grande" id="constancia-saldo" th:text="${@vistas.soles(c.saldoCentimos)}">S/ 54,16</span></div></div>
+    <p class="tenue">Documento interno del local; no es un comprobante de pago electrónico.</p>
+    <a id="constancia-volver" class="btn bloque" th:href="@{/c/cuenta}">Volver a la cuenta</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Reporte del turno')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenido" id="s05">
+  <h1 th:text="'Reporte del turno ' + ${r.turnoId}">Reporte del turno</h1>
+  <div th:replace="~{fragmentos :: avisos}"></div>
+  <p class="tenue" th:text="'Apertura: ' + ${@vistas.fecha(r.abiertoEn)} + ' · Cierre: ' + ${@vistas.fecha(r.cerradoEn)} + ' · Estado: ' + ${r.estado}"></p>
+
+  <div class="cifras">
+    <div class="cifra"><small>Total vendido</small><div class="v" id="reporte-total" th:text="${@vistas.soles(r.totalVendidoCentimos)}">S/ 0,00</div></div>
+    <div class="cifra"><small>Pago en línea</small><div class="v" id="reporte-pasarela" th:text="${@vistas.soles(r.pasarelaCentimos)}">S/ 0,00</div></div>
+    <div class="cifra"><small>Efectivo</small><div class="v" id="reporte-efectivo" th:text="${@vistas.soles(r.efectivoCentimos)}">S/ 0,00</div></div>
+    <div class="cifra"><small>Propinas</small><div class="v" id="reporte-propinas" th:text="${@vistas.soles(r.propinasCentimos)}">S/ 0,00</div></div>
+    <div class="cifra"><small>Cuentas cerradas / anuladas</small><div class="v" id="reporte-cuentas" th:text="${r.cerradas} + ' / ' + ${r.anuladas}">0 / 0</div></div>
+    <div class="cifra"><small>Tiempo medio de cobro</small><div class="v" id="reporte-tiempo" th:text="${r.tiempoMedioCobro()}">0 min</div></div>
+    <div class="cifra"><small>Cuentas divididas / de un pago</small><div class="v" id="reporte-divididas" th:text="${r.cuentasDivididas} + ' / ' + ${r.cuentasUnPago}">0 / 0</div></div>
+    <div class="cifra"><small>Pagos por cuenta (promedio)</small><div class="v" th:text="${#numbers.formatDecimal(r.promedioPagosPorCuenta, 1, 2, 'COMMA')}">0,00</div></div>
+  </div>
+
+  <div class="tarjeta" style="margin-top:14px">
+    <h2>Ventas y propinas por mozo</h2>
+    <table id="reporte-mozos">
+      <thead><tr><th>Mozo</th><th class="num">Ventas</th><th class="num">Propinas</th></tr></thead>
+      <tbody>
+        <tr th:each="f : ${r.porMozo}">
+          <td th:text="${f.mozo}"></td>
+          <td class="num" th:text="${@vistas.soles(f.ventasCentimos)}"></td>
+          <td class="num" th:text="${@vistas.soles(f.propinasCentimos)}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(r.porMozo)}"><td colspan="3" class="tenue">Sin ventas</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Correcciones y anulaciones</h2>
+    <table id="reporte-incidencias">
+      <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Cuenta</th><th>Motivo</th><th>Detalle</th></tr></thead>
+      <tbody>
+        <tr th:each="f : ${r.incidencias}">
+          <td th:text="${@vistas.fecha(f.fecha)}"></td><td th:text="${f.usuario}"></td><td th:text="${f.accion}"></td>
+          <td th:text="${f.cuentaId}"></td><td th:text="${f.motivo}"></td><td th:text="${f.detalle}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(r.incidencias)}"><td colspan="6" class="tenue">Sin correcciones ni anulaciones</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <button class="btn sec no-imprimir" onclick="window.print()">Imprimir</button>
+</main>
+</body>
+</html>

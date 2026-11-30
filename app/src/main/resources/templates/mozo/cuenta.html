@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pedido')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenido" id="s03" th:with="c=${cuenta}">
+  <h1>
+    <span th:text="'Mesa ' + ${c.mesa}">Mesa 7</span>
+    <span class="tag" id="pedido-estado" th:text="${@vistas.estadoCuenta(c.estado)}">Tomando pedido</span>
+  </h1>
+  <div th:replace="~{fragmentos :: avisos}"></div>
+
+  <div class="tarjeta" th:if="${c.pin != null and c.estado.name() != 'CERRADA' and c.estado.name() != 'ANULADA'}">
+    <small>PIN de la cuenta (díctalo a la mesa)</small><br>
+    <span class="pin" id="pedido-pin" th:text="${c.pin}">4821</span>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Pedido</h2>
+    <table id="pedido-items">
+      <thead><tr><th>Ítem</th><th></th><th class="num">Precio</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="i : ${c.items}">
+          <td th:text="${i.nombre}">Lomo saltado</td>
+          <td><span class="tag" th:if="${i.compartible}">compartible</span></td>
+          <td class="num" th:text="${@vistas.soles(i.precioCentimos)}">S/ 28,00</td>
+          <td class="num">
+            <form th:if="${c.estado.name() == 'ABIERTA'}" th:action="@{/mozo/cuentas/{id}/items/{item}/quitar(id=${c.id},item=${i.id})}" method="post">
+              <button class="btn chico sec" th:id="'pedido-quitar-' + ${i.id}" type="submit">Quitar</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(c.items)}"><td colspan="4" class="tenue">Sin ítems todavía</td></tr>
+      </tbody>
+      <tfoot><tr><th colspan="2">Total</th><th class="num" id="pedido-total" th:text="${@vistas.soles(c.totalCentimos)}">S/ 0,00</th><th></th></tr></tfoot>
+    </table>
+
+    <form th:if="${c.estado.name() == 'ABIERTA'}" class="fila-form" th:action="@{/mozo/cuentas/{id}/items(id=${c.id})}" method="post" style="margin-top:12px">
+      <div>
+        <label for="pedido-plato">Plato</label>
+        <select id="pedido-plato" name="platoId">
+          <option th:each="p : ${platos}" th:value="${p.id}" th:text="${p.nombre} + ' · ' + ${@vistas.soles(p.precioCentimos)}">Plato</option>
+        </select>
+      </div>
+      <div style="max-width:90px">
+        <label for="pedido-cantidad">Cantidad</label>
+        <input id="pedido-cantidad" name="cantidad" type="number" min="1" max="20" value="1">
+      </div>
+      <div style="flex:0"><button id="pedido-agregar" class="btn" type="submit">Agregar</button></div>
+    </form>
+    <form th:if="${c.estado.name() == 'ABIERTA'}" th:action="@{/mozo/cuentas/{id}/pedir-cuenta(id=${c.id})}" method="post">
+      <button id="pedido-pedir-cuenta" class="btn bloque" type="submit">Pedir cuenta</button>
+    </form>
+  </div>
+
+  <div class="tarjeta" th:if="${c.estado.name() != 'ABIERTA'}">
+    <h2>Pagos</h2>
+    <div class="estados" id="pedido-comensales">
+      <span th:each="x, st : ${c.comensales}" th:id="'pedido-estado-comensal-' + ${st.count}"
+            th:class="'tag ' + (${x.estadoPago == 'PAGADO'} ? 'ok' : (${x.estadoPago == 'POR_CONFIRMAR'} ? 'amb' : 'pen'))"
+            th:text="${x.alias} + ' · ' + (${x.estadoPago == 'PAGADO'} ? '✓ pagó' : (${x.estadoPago == 'POR_CONFIRMAR'} ? '⏳ por confirmar' : '○ pendiente'))">Lucía · pagó</span>
+      <span class="tenue" th:if="${#lists.isEmpty(c.comensales)}">Aún no entra ningún comensal</span>
+    </div>
+    <div><span class="tenue">Saldo pendiente: </span><b id="pedido-saldo" th:text="${@vistas.soles(c.saldoCentimos)}">S/ 0,00</b></div>
+    <table id="pedido-pagos" style="margin-top:8px">
+      <thead><tr><th>Comensal</th><th>Medio</th><th class="num">Monto</th><th class="num">Propina</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${c.pagos}">
+          <td th:text="${p.alias}">Diego</td>
+          <td th:text="${@vistas.medio(p.medio)}">Efectivo</td>
+          <td class="num" th:text="${@vistas.soles(p.montoCentimos)}">S/ 18,33</td>
+          <td class="num" th:text="${@vistas.soles(p.propinaCentimos)}">S/ 0,00</td>
+          <td><span th:class="'tag ' + (${p.estado.esValido()} ? 'ok' : (${p.estado.name() == 'RECHAZADO'} ? 'mal' : 'amb'))"
+                    th:text="${@vistas.estadoPago(p.estado)}">Por confirmar</span></td>
+          <td class="num">
+            <span th:if="${p.estado.name() == 'POR_CONFIRMAR'}">
+              <form style="display:inline" th:action="@{/mozo/pagos/{id}/confirmar(id=${p.id})}" method="post">
+                <input type="hidden" name="cuentaId" th:value="${c.id}">
+                <button class="btn chico" th:id="'pago-confirmar-' + ${p.id}" type="submit">Confirmar</button>
+              </form>
+              <form style="display:inline" th:action="@{/mozo/pagos/{id}/rechazar(id=${p.id})}" method="post">
+                <input type="hidden" name="cuentaId" th:value="${c.id}">
+                <button class="btn chico peligro" th:id="'pago-rechazar-' + ${p.id}" type="submit">No recibido</button>
+              </form>
+            </span>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(c.pagos)}"><td colspan="6" class="tenue">Aún no hay pagos</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjeta" th:if="${esCajero}">
+    <h2>Operaciones del cajero</h2>
+    <p class="tenue" id="cajero-sin-operaciones" th:if="${c.estado.name() == 'EN_PAGO' or c.estado.name() == 'CERRADA' or c.estado.name() == 'ANULADA'}"
+       th:text="${c.estado.name() == 'EN_PAGO'} ? 'Con pagos en curso no se corrige ni se anula; se cierra cuando el saldo llegue a cero.' : 'La cuenta ya terminó.'">Sin operaciones</p>
+    <form th:if="${c.estado.name() == 'PAGADA'}" th:action="@{/caja/cuentas/{id}/cerrar(id=${c.id})}" method="post">
+      <button class="btn" id="cuenta-cerrar" type="submit">Cerrar cuenta y liberar mesa</button>
+    </form>
+    <form th:if="${c.estado.name() == 'EN_DIVISION'}" class="fila-form" th:action="@{/caja/cuentas/{id}/corregir(id=${c.id})}" method="post">
+      <div style="max-width:140px">
+        <label for="corregir-accion">Corrección</label>
+        <select id="corregir-accion" name="accion"><option value="agregar">Agregar</option><option value="quitar">Quitar</option></select>
+      </div>
+      <div>
+        <label for="corregir-plato">Plato a agregar</label>
+        <select id="corregir-plato" name="platoId"><option th:each="p : ${platos}" th:value="${p.id}" th:text="${p.nombre}">Plato</option></select>
+      </div>
+      <div>
+        <label for="corregir-item">Ítem a quitar</label>
+        <select id="corregir-item" name="itemId"><option th:each="i : ${c.items}" th:value="${i.id}" th:text="${i.nombre}">Ítem</option></select>
+      </div>
+      <div>
+        <label for="corregir-motivo">Motivo</label>
+        <input id="corregir-motivo" name="motivo" type="text" maxlength="200">
+      </div>
+      <div style="flex:0"><button class="btn sec" id="corregir-guardar" type="submit">Corregir</button></div>
+    </form>
+    <form th:if="${c.estado.name() == 'ABIERTA' or c.estado.name() == 'EN_DIVISION'}" class="fila-form" th:action="@{/caja/cuentas/{id}/anular(id=${c.id})}" method="post">
+      <div>
+        <label for="anular-motivo">Motivo de anulación</label>
+        <input id="anular-motivo" name="motivo" type="text" maxlength="200">
+      </div>
+      <div style="flex:0"><button class="btn peligro" id="anular-guardar" type="submit">Anular cuenta</button></div>
+    </form>
+  </div>
+  <a th:href="@{/mozo/mesas}">← Volver al panel</a>
+</main>
+<script th:if="${cuenta.estado.name() == 'EN_DIVISION' or cuenta.estado.name() == 'EN_PAGO'}">
+  setTimeout(function () { if (!document.activeElement || document.activeElement.tagName !== 'INPUT') location.reload(); }, 5000);
+</script>
+</body>
+</html>

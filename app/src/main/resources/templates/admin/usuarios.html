@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Usuarios')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenido" id="s08">
+  <h1>Usuarios</h1>
+  <div th:replace="~{fragmentos :: avisos}"></div>
+  <div class="tarjeta">
+    <h2>Nuevo usuario</h2>
+    <form class="fila-form" th:action="@{/admin/usuarios}" method="post">
+      <div><label for="usuario-username">Usuario</label><input id="usuario-username" name="username" type="text" maxlength="40"></div>
+      <div><label for="usuario-nombre">Nombre</label><input id="usuario-nombre" name="nombre" type="text" maxlength="80"></div>
+      <div style="max-width:150px"><label for="usuario-rol">Rol</label>
+        <select id="usuario-rol" name="rol"><option th:each="r : ${roles}" th:value="${r}" th:text="${r}">MOZO</option></select></div>
+      <div><label for="usuario-clave">Contraseña (mín. 8)</label><input id="usuario-clave" name="clave" type="password"></div>
+      <div style="flex:0"><button id="usuario-guardar" class="btn" type="submit">Crear</button></div>
+    </form>
+  </div>
+  <table id="usuarios-tabla">
+    <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="u : ${usuarios}" th:class="${u.activo} ? '' : 'inactivo'">
+        <td th:text="${u.username}">mozo</td><td th:text="${u.nombre}">Mario</td><td th:text="${u.rol}">MOZO</td>
+        <td><span th:class="'tag ' + (${u.activo} ? 'ok' : 'pen')" th:text="${u.activo} ? 'Activo' : 'Inactivo'">Activo</span></td>
+        <td class="num"><form th:action="@{/admin/usuarios/{id}/activo(id=${u.id})}" method="post">
+          <button class="btn chico sec" type="submit" th:text="${u.activo} ? 'Desactivar' : 'Activar'">Desactivar</button></form></td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

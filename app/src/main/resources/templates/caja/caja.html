@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Caja')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenido" id="s04">
+  <h1>Caja</h1>
+  <div th:replace="~{fragmentos :: avisos}"></div>
+
+  <div class="tarjeta">
+    <h2>Turno</h2>
+    <div th:if="${turno == null}">
+      <p id="caja-sin-turno">No hay un turno abierto.</p>
+      <form th:action="@{/caja/turno/abrir}" method="post"><button class="btn" id="caja-abrir-turno" type="submit">Abrir turno</button></form>
+    </div>
+    <div th:if="${turno != null}">
+      <p id="caja-turno" th:text="'Turno ' + ${turno.id} + ' abierto desde ' + ${@vistas.fecha(turno.abiertoEn)}">Turno abierto</p>
+      <form th:action="@{/caja/turno/cerrar}" method="post"><button class="btn sec" id="caja-cerrar-turno" type="submit">Cerrar turno</button></form>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Cuentas en curso</h2>
+    <table id="caja-cuentas">
+      <thead><tr><th>Mesa</th><th>Estado</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="m : ${mesas}">
+          <td th:text="'Mesa ' + ${m.numero}">Mesa 6</td>
+          <td>
+            <span th:class="'tag' + (${m.estado.name() == 'PAGADA'} ? ' ok' : '')" th:text="${@vistas.estadoCuenta(m.estado)}">Pagada</span>
+            <span class="tag mal" th:if="${m.alerta}">⚠ Sin actividad</span>
+          </td>
+          <td class="num" th:text="${@vistas.soles(m.totalCentimos)}">S/ 0,00</td>
+          <td class="num">
+            <form style="display:inline" th:if="${m.estado.name() == 'PAGADA'}" th:action="@{/caja/cuentas/{id}/cerrar(id=${m.cuentaId})}" method="post">
+              <button class="btn chico" th:id="'caja-cerrar-' + ${m.numero}" type="submit">Cerrar cuenta</button>
+            </form>
+            <a class="btn chico sec" th:id="'caja-ver-' + ${m.numero}" th:href="@{/mozo/cuentas/{id}(id=${m.cuentaId})}">Ver</a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(mesas)}"><td colspan="4" class="tenue">No hay cuentas en curso</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Turnos recientes</h2>
+    <table id="caja-turnos">
+      <thead><tr><th>Turno</th><th>Apertura</th><th>Cierre</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="t : ${turnos}">
+          <td th:text="${t.id}">1</td>
+          <td th:text="${@vistas.fecha(t.abiertoEn)}"></td>
+          <td th:text="${@vistas.fecha(t.cerradoEn)}"></td>
+          <td class="num"><a th:id="'caja-reporte-' + ${t.id}" th:href="@{/caja/turnos/{id}/reporte(id=${t.id})}">Reporte</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

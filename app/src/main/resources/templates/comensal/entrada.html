@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mesa')}"></head>
+<body>
+<div class="movil" id="s09">
+  <div class="cab"><b th:text="'Mesa ' + ${entrada.mesa}">Mesa 7</b><span>SobreMesa</span></div>
+  <div class="cuerpo">
+    <div th:unless="${entrada.admiteAcceso}" class="aviso info" id="entrada-no-disponible">
+      Esta mesa aún no ha pedido la cuenta. Cuando el mozo la pida, te dirá el PIN.
+    </div>
+    <div th:if="${entrada.admiteAcceso}">
+      <h1>Paga tu parte</h1>
+      <p class="tenue">Escribe tu nombre y el PIN de 4 dígitos que te dio el mozo.</p>
+      <div id="entrada-error" class="aviso error" th:if="${error}" th:text="${error}"></div>
+      <form th:action="@{/m/{t}/unirse(t=${token})}" method="post">
+        <label for="entrada-alias">Tu nombre</label>
+        <input id="entrada-alias" name="alias" type="text" maxlength="20" required th:value="${alias}" autocomplete="nickname">
+        <label for="entrada-pin">PIN de la cuenta</label>
+        <input id="entrada-pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" required autocomplete="off">
+        <button id="entrada-unirse" class="btn bloque" type="submit" th:disabled="${bloqueado}">Entrar a la cuenta</button>
+      </form>
+      <p class="tenue" th:if="${entrada.participantes > 0}" th:text="${entrada.participantes} + ' persona(s) ya están en la cuenta'"></p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Error · SobreMesa</title>
+<link rel="stylesheet" th:href="@{/css/sobremesa.css}"></head>
+<body>
+<div class="login" id="error-generico">
+  <div class="logo">SobreMesa</div>
+  <h1 id="error-titulo" th:text="'Error ' + ${status}">Error</h1>
+  <p>No pudimos completar la operación.</p>
+  <a class="btn" href="/">Ir al inicio</a>
+</div>
+</body>
+</html>

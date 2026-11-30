@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Mesas y QR')}"></head>
+<body>
+<header th:replace="~{fragmentos :: barra}"></header>
+<main class="contenido" id="s07">
+  <h1>Mesas y QR</h1>
+  <div th:replace="~{fragmentos :: avisos}"></div>
+  <div class="tarjeta">
+    <h2>Nueva mesa</h2>
+    <form class="fila-form" th:action="@{/admin/mesas}" method="post">
+      <div style="max-width:140px"><label for="mesa-numero">Número</label><input id="mesa-numero" name="numero" type="number" min="1"></div>
+      <div style="max-width:140px"><label for="mesa-capacidad">Capacidad</label><input id="mesa-capacidad" name="capacidad" type="number" min="1" max="30" value="4"></div>
+      <div style="flex:0"><button id="mesa-guardar" class="btn" type="submit">Guardar</button></div>
+    </form>
+  </div>
+  <table id="mesas-tabla">
+    <thead><tr><th>Mesa</th><th>Capacidad</th><th>Enlace del QR</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="m : ${mesas}" th:class="${m.activa} ? '' : 'inactivo'" th:id="'mesa-fila-' + ${m.numero}">
+        <td th:text="${m.numero}">1</td>
+        <td th:text="${m.capacidad}">4</td>
+        <td><small th:text="${qr.enlaceMesa(m.tokenQr)}" th:id="'mesa-enlace-' + ${m.numero}">enlace</small></td>
+        <td><span th:class="'tag ' + (${m.activa} ? 'ok' : 'pen')" th:text="${m.activa} ? 'Activa' : 'Inactiva'">Activa</span></td>
+        <td class="num">
+          <a class="btn chico" th:id="'mesa-imprimir-qr-' + ${m.numero}" th:href="@{/admin/mesas/{id}/imprimir(id=${m.id})}" target="_blank">QR</a>
+          <form style="display:inline" th:action="@{/admin/mesas/{id}/activa(id=${m.id})}" method="post">
+            <button class="btn chico sec" type="submit" th:text="${m.activa} ? 'Desactivar' : 'Activar'">Desactivar</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

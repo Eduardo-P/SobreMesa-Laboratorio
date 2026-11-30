@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('QR de mesa')}"></head>
+<body>
+<main class="contenido" style="text-align:center">
+  <h1 th:text="'Mesa ' + ${mesa.numero}">Mesa 1</h1>
+  <p>Escanea para ver y pagar tu parte de la cuenta</p>
+  <img id="qr-imagen" th:src="@{/admin/mesas/{id}/qr.png(id=${mesa.id})}" alt="Código QR de la mesa" width="320" height="320">
+  <p><small id="qr-enlace" th:text="${enlace}">enlace</small></p>
+  <button class="btn no-imprimir" onclick="window.print()">Imprimir</button>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Iniciar sesión')}"></head>
+<body>
+<div class="login" id="s01">
+  <div class="logo">SobreMesa</div>
+  <p class="tenue">Ingreso del personal</p>
+  <div id="login-error" class="aviso error" th:if="${param.error}">Usuario o contraseña incorrectos</div>
+  <div id="login-salida" class="aviso info" th:if="${param.salida}">Cerraste sesión</div>
+  <form th:action="@{/login}" method="post">
+    <label for="login-usuario">Usuario</label>
+    <input id="login-usuario" name="usuario" type="text" autocomplete="username" autofocus required>
+    <label for="login-clave">Contraseña</label>
+    <input id="login-clave" name="clave" type="password" autocomplete="current-password" required>
+    <button id="login-entrar" class="btn bloque" type="submit">Entrar</button>
+  </form>
+</div>
+</body>
+</html>

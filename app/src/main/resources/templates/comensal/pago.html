@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pagar')}"></head>
+<body>
+<div class="movil" id="s11">
+  <div class="cab"><b th:text="'Mesa ' + ${r.mesa}">Mesa 7</b><span th:text="${r.alias}">Lucía</span></div>
+  <div class="cuerpo">
+    <h1>Pagar mi parte</h1>
+    <div id="pago-error" class="aviso error" th:if="${error}" th:text="${error}"></div>
+    <div th:if="${r.tengoPagoPendiente}" class="aviso info" id="pago-pendiente">Tienes un pago en efectivo por confirmar. El mozo lo confirmará al recibirlo.</div>
+
+    <form id="pago-form" th:action="@{/c/pago}" method="post" th:unless="${r.tengoPagoPendiente}">
+      <div th:if="${r.modo == 'IGUALES'}">
+        <label for="pago-partes">¿Cuántas partes pagas? (quedan <span th:text="${r.partesRestantes}">3</span>)</label>
+        <input id="pago-partes" name="partes" type="number" min="1" th:max="${r.partesRestantes}" value="1">
+      </div>
+      <div class="resumen">
+        <div class="f"><span th:text="${r.modo == 'IGUALES'} ? 'Valor de una parte' : 'Mi parte'">Mi parte</span>
+          <span class="grande" id="pago-monto" th:text="${@vistas.soles(r.porPagarCentimos)}">S/ 18,34</span></div>
+        <div class="f"><span>Saldo de la mesa</span><span id="pago-saldo" th:text="${@vistas.soles(r.saldoCentimos)}">S/ 54,16</span></div>
+      </div>
+
+      <label>Propina (opcional)</label>
+      <div class="opciones" id="pago-propina">
+        <label th:each="p, st : ${r.propinas}"><input type="radio" name="propina" th:id="'pago-propina-' + ${p}" th:value="${p}" th:checked="${st.first}"><span th:text="${p} + ' %'">0 %</span></label>
+      </div>
+
+      <label>Medio de pago</label>
+      <div class="opciones" id="pago-medio">
+        <label><input type="radio" name="medio" id="pago-medio-pasarela" value="PASARELA" checked><span>Pago en línea</span></label>
+        <label><input type="radio" name="medio" id="pago-medio-efectivo" value="EFECTIVO"><span>Efectivo</span></label>
+      </div>
+      <p class="tenue" id="pago-total-texto"></p>
+      <button id="pago-continuar" class="btn bloque" type="submit">Continuar</button>
+    </form>
+    <a id="pago-volver" class="btn sec bloque" th:href="@{/c/cuenta}">Volver a la cuenta</a>
+  </div>
+</div>
+<script th:inline="javascript">
+  (function () {
+    var form = document.getElementById('pago-form');
+    if (!form) { return; }
+    var base = /*[[${r.porPagarCentimos}]]*/ 0;
+    function soles(c) { return 'S/ ' + Math.floor(c / 100) + ',' + String(c % 100).padStart(2, '0'); }
+    function actualizar() {
+      var pct = parseInt(form.querySelector('input[name=propina]:checked').value, 10);
+      var partes = document.getElementById('pago-partes');
+      var monto = base * (partes ? parseInt(partes.value || '1', 10) : 1);
+      var propina = Math.floor((monto * pct + 50) / 100);
+      document.getElementById('pago-total-texto').textContent = 'Pagarás ' + soles(monto + propina) +
+        (propina > 0 ? ' (incluye ' + soles(propina) + ' de propina)' : '');
+    }
+    form.addEventListener('change', actualizar);
+    actualizar();
+    // Pago en línea: la pasarela simulada se muestra en una pantalla aparte.
+    form.addEventListener('submit', function () {
+      if (document.getElementById('pago-medio-pasarela').checked) {
+        form.action = /*[[@{/c/pasarela}]]*/ '/c/pasarela';
+      }
+    });
+  })();
+</script>
+</body>
+</html>

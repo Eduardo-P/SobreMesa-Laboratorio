@@ -1,0 +1,20 @@
+# Base de datos de SobreMesa en contenedor (opción para equipos sin PostgreSQL instalado).
+# Uso: docker compose up -d   → PostgreSQL 18 en localhost:5432 con las bases sobremesa, sobremesa_test y sobremesa_perf.
+# La contraseña de desarrollo se puede cambiar con la variable SOBREMESA_DB_PASSWORD.
+services:
+  db:
+    image: postgres:18
+    container_name: sobremesa-db
+    environment:
+      POSTGRES_USER: sobremesa
+      POSTGRES_PASSWORD: ${SOBREMESA_DB_PASSWORD:-sobremesa_dev}
+      POSTGRES_DB: sobremesa
+      TZ: America/Lima
+    ports:
+      - "5432:5432"
+    volumes:
+      - sobremesa_pgdata:/var/lib/postgresql
+      - ./scripts/initdb:/docker-entrypoint-initdb.d:ro
+    restart: unless-stopped
+volumes:
+  sobremesa_pgdata:
