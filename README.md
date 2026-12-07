@@ -2,7 +2,7 @@
 
 Aplicación web para dividir y pagar la cuenta de un restaurante por comensal. El mozo carga el pedido y pide la cuenta; cada comensal entra desde su celular con el QR de la mesa, su alias y un PIN, marca lo que consumió (o elige partes iguales) y paga su parte por una pasarela simulada o en efectivo que confirma el mozo. El cajero cierra la cuenta y el turno y obtiene un reporte consolidado.
 
-Proyecto del curso Calidad de Software. Integrantes: Eduardo Portugal y Hernan Choquehuanca. Versión 1.0.0.
+Proyecto del curso Calidad de Software. Integrantes: Eduardo Portugal y Hernan Choquehuanca. Versión 1.1.0 (1.0.0 + CC-03: cobro en unidades de S/ 0,10).
 
 ## 1. Requisitos
 
@@ -50,7 +50,7 @@ Perfiles: `test` (base `sobremesa_test`, puerto 8081, usado por Selenium) y `per
 
 ```
 cd app
-java -jar target/sobremesa-1.0.0.jar          # o: mvn spring-boot:run
+java -jar target/sobremesa-1.1.0.jar          # o: mvn spring-boot:run
 ```
 
 Al arrancar, Flyway crea el esquema (migraciones `V1`, `V2`, `V3`). Luego cargar los datos de demostración:

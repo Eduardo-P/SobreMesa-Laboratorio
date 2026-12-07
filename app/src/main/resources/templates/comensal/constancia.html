@@ -11,7 +11,7 @@
     </div>
     <div class="tarjeta">
       <div class="f"><small>Constancia interna</small> <b id="constancia-id" th:text="'N.º ' + ${c.pagoId}">N.º 1</b></div>
-      <div>Monto: <b id="constancia-monto" th:text="${@vistas.soles(c.montoCentimos)}">S/ 18,34</b></div>
+      <div>Monto: <b id="constancia-monto" th:text="${@vistas.soles(c.montoCentimos)}">S/ 18,40</b></div>
       <div>Propina: <span id="constancia-propina" th:text="${@vistas.soles(c.propinaCentimos)}">S/ 1,83</span></div>
       <div>Total cobrado: <b id="constancia-total" th:text="${@vistas.soles(c.montoCentimos + c.propinaCentimos)}">S/ 20,17</b></div>
       <div>Medio: <span id="constancia-medio" th:text="${@vistas.medio(c.medio)}">Pago en línea</span></div>

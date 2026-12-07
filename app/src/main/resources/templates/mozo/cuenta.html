@@ -68,7 +68,7 @@
         <tr th:each="p : ${c.pagos}">
           <td th:text="${p.alias}">Diego</td>
           <td th:text="${@vistas.medio(p.medio)}">Efectivo</td>
-          <td class="num" th:text="${@vistas.soles(p.montoCentimos)}">S/ 18,33</td>
+          <td class="num" th:text="${@vistas.soles(p.montoCentimos)}">S/ 18,30</td>
           <td class="num" th:text="${@vistas.soles(p.propinaCentimos)}">S/ 0,00</td>
           <td><span th:class="'tag ' + (${p.estado.esValido()} ? 'ok' : (${p.estado.name() == 'RECHAZADO'} ? 'mal' : 'amb'))"
                     th:text="${@vistas.estadoPago(p.estado)}">Por confirmar</span></td>

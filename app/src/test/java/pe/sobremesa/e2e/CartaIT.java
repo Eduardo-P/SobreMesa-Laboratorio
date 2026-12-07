@@ -27,7 +27,7 @@ class CartaIT extends BaseE2E {
     }
 
     @Test
-    @DisplayName("CS-05 RF-03 Datos inválidos: un plato con precio -5 muestra el mensaje y no se crea")
+    @DisplayName("CS-05 RF-03 Datos inválidos: un plato con precio -5 o 18,55 muestra el mensaje y no se crea")
     void cs05_datosInvalidos() {
         String nombre = "Plato inválido " + System.nanoTime() % 100000;
         iniciarSesion(driver, "admin_e2e", CLAVE_PERSONAL);
@@ -37,6 +37,13 @@ class CartaIT extends BaseE2E {
         escribir(driver, "plato-precio", "-5");
         clic(driver, "plato-guardar");
         assertThat(visible(driver, "plato-error-precio").getText()).isEqualTo("El precio debe ser mayor que cero");
+        assertThat(driver.findElements(By.xpath("//td[text()='" + nombre + "']"))).isEmpty();
+        // RN-17 (CC-03): un precio que no se puede pagar con monedas en circulación tampoco se acepta
+        escribir(driver, "plato-nombre", nombre);
+        escribir(driver, "plato-categoria", "Platos");
+        escribir(driver, "plato-precio", "18,55");
+        clic(driver, "plato-guardar");
+        assertThat(visible(driver, "plato-error-precio").getText()).isEqualTo("El precio debe ser múltiplo de S/ 0,10");
         assertThat(driver.findElements(By.xpath("//td[text()='" + nombre + "']"))).isEmpty();
         guardarCaptura(driver, "");
     }

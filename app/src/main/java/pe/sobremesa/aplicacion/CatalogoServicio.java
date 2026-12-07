@@ -12,6 +12,7 @@ import pe.sobremesa.dominio.modelo.Mesa;
 import pe.sobremesa.dominio.modelo.Plato;
 import pe.sobremesa.dominio.modelo.Rol;
 import pe.sobremesa.dominio.modelo.Usuario;
+import pe.sobremesa.dominio.reglas.CalculadoraDivision;
 import pe.sobremesa.dominio.reglas.ReglaNegocioException;
 import pe.sobremesa.infraestructura.persistencia.MesaRepositorio;
 import pe.sobremesa.infraestructura.persistencia.PlatoRepositorio;
@@ -28,15 +29,18 @@ public class CatalogoServicio {
     private final GeneradorSecretos secretos;
     private final PasswordEncoder codificador;
     private final Clock reloj;
+    private final CalculadoraDivision calculadora;
 
     public CatalogoServicio(PlatoRepositorio platos, MesaRepositorio mesas, UsuarioRepositorio usuarios,
-                            GeneradorSecretos secretos, PasswordEncoder codificador, Clock reloj) {
+                            GeneradorSecretos secretos, PasswordEncoder codificador, Clock reloj,
+                            CalculadoraDivision calculadora) {
         this.platos = platos;
         this.mesas = mesas;
         this.usuarios = usuarios;
         this.secretos = secretos;
         this.codificador = codificador;
         this.reloj = reloj;
+        this.calculadora = calculadora;
     }
 
     // ---------- Carta (RF-03) ----------
@@ -78,7 +82,7 @@ public class CatalogoServicio {
         return platos.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("Plato inexistente"));
     }
 
-    private static void validarPlato(String nombre, String categoria, long precioCentimos) {
+    private void validarPlato(String nombre, String categoria, long precioCentimos) {
         if (nombre == null || nombre.isBlank()) {
             throw new ReglaNegocioException("El nombre del plato es obligatorio");
         }
@@ -88,6 +92,7 @@ public class CatalogoServicio {
         if (precioCentimos <= 0) {
             throw new ReglaNegocioException("El precio debe ser mayor que cero");
         }
+        calculadora.validarPrecio(precioCentimos); // RN-17: el precio se puede pagar con monedas en circulación
     }
 
     // ---------- Mesas y QR (RF-04) ----------

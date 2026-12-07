@@ -33,16 +33,17 @@ class CalculadoraDivisionTest {
     }
 
     @Test
-    @DisplayName("PU-02 RF-08: un ítem de S/ 10,00 entre 3 da 3,34 · 3,33 · 3,33 por orden de ingreso")
+    @DisplayName("PU-02 RF-08: un ítem de S/ 10,00 entre 3 da 3,40 · 3,30 · 3,30 por orden de ingreso (RN-17)")
     void pu02_prorrateoConResiduo() {
-        assertThat(calculadora.prorratear(1000, 3)).containsExactly(334L, 333L, 333L);
+        assertThat(calculadora.prorratear(1000, 3)).containsExactly(340L, 330L, 330L);
+        assertThat(calculadora.prorratear(2550, 4)).containsExactly(640L, 640L, 640L, 630L);
 
-        // El céntimo extra va al primero en ingresar aunque haya marcado después
+        // Los 10 céntimos extra van al primero en ingresar aunque haya marcado después
         List<ItemDivision> items = List.of(new ItemDivision(1, 1000, true, List.of(30L, 10L, 20L)));
         RepartoConsumo reparto = calculadora.repartirPorConsumo(items, List.of(10L, 20L, 30L));
-        assertThat(reparto.parteDe(10L)).isEqualTo(334);
-        assertThat(reparto.parteDe(20L)).isEqualTo(333);
-        assertThat(reparto.parteDe(30L)).isEqualTo(333);
+        assertThat(reparto.parteDe(10L)).isEqualTo(340);
+        assertThat(reparto.parteDe(20L)).isEqualTo(330);
+        assertThat(reparto.parteDe(30L)).isEqualTo(330);
     }
 
     @Test
@@ -70,11 +71,11 @@ class CalculadoraDivisionTest {
     }
 
     @Test
-    @DisplayName("PU-05 RF-08: S/ 100,00 en 3 partes iguales da 33,34 · 33,33 · 33,33")
+    @DisplayName("PU-05 RF-08: S/ 100,00 en 3 partes iguales da 33,40 · 33,30 · 33,30")
     void pu05_partesIguales() {
-        assertThat(calculadora.partesIguales(10000, 3)).containsExactly(3334L, 3333L, 3333L);
-        assertThat(calculadora.montoDePartes(10000, 3, 0, 1)).isEqualTo(3334);
-        assertThat(calculadora.montoDePartes(10000, 3, 1, 2)).isEqualTo(6666);
+        assertThat(calculadora.partesIguales(10000, 3)).containsExactly(3340L, 3330L, 3330L);
+        assertThat(calculadora.montoDePartes(10000, 3, 0, 1)).isEqualTo(3340);
+        assertThat(calculadora.montoDePartes(10000, 3, 1, 2)).isEqualTo(6660);
     }
 
     @ParameterizedTest(name = "PU-06 RF-07: {0} partes está fuera del rango 2..20")
@@ -94,12 +95,13 @@ class CalculadoraDivisionTest {
     }
 
     @Test
-    @DisplayName("PU-07 RF-08: propina 10 % de 33,35 = 3,34; 5 % de 33,30 = 1,67; 0 % = 0 (medio céntimo sube)")
+    @DisplayName("PU-07 RF-08: propina 10 % de 33,40 = 3,30; 5 % de 33,30 = 1,60; 0 % = 0 (hacia abajo a S/ 0,10)")
     void pu07_propinaRedondeo() {
-        assertThat(calculadora.propina(3335, 10)).isEqualTo(334);
-        assertThat(calculadora.propina(3330, 5)).isEqualTo(167);
+        assertThat(calculadora.propina(3340, 10)).isEqualTo(330);
+        assertThat(calculadora.propina(3330, 5)).isEqualTo(160);
         assertThat(calculadora.propina(3330, 0)).isZero();
-        assertThat(calculadora.propina(1834, 10)).isEqualTo(183);
+        assertThat(calculadora.propina(1830, 10)).isEqualTo(180);
+        assertThat(calculadora.propina(330, 5)).isEqualTo(10);
     }
 
     @Test
@@ -111,7 +113,7 @@ class CalculadoraDivisionTest {
     }
 
     @Test
-    @DisplayName("PU-09 RNF-03: en 1 000 cuentas al azar (semilla 42) la suma de partes más lo no marcado es el total")
+    @DisplayName("PU-09 RNF-03: en 1 000 cuentas al azar (semilla 42) la suma de partes más lo no marcado es el total y cada parte es múltiplo de S/ 0,10")
     void pu09_exactitudAleatoria() {
         Random azar = new Random(42);
         for (int cuenta = 0; cuenta < 1000; cuenta++) {
@@ -124,7 +126,7 @@ class CalculadoraDivisionTest {
             long total = 0;
             int numeroItems = 1 + azar.nextInt(12);
             for (int i = 0; i < numeroItems; i++) {
-                long precio = 1 + azar.nextInt(20000);
+                long precio = 10L * (1 + azar.nextInt(2000));
                 total += precio;
                 List<Long> marcas = new ArrayList<>();
                 for (Long c : orden) {
@@ -137,6 +139,7 @@ class CalculadoraDivisionTest {
             RepartoConsumo reparto = calculadora.repartirPorConsumo(items, orden);
             assertThat(reparto.sumaPartes() + reparto.sinAsignarCentimos())
                     .as("cuenta %d", cuenta).isEqualTo(total);
+            assertThat(reparto.partes().values()).as("cuenta %d", cuenta).allMatch(p -> p % 10 == 0);
 
             int partes = 2 + azar.nextInt(19);
             assertThat(calculadora.partesIguales(total, partes).stream().mapToLong(Long::longValue).sum())
@@ -152,6 +155,30 @@ class CalculadoraDivisionTest {
                 .hasMessageContaining("Solo quedan 1 partes");
         assertThatThrownBy(() -> calculadora.montoDePartes(10000, 3, 0, 0))
                 .isInstanceOf(ReglaNegocioException.class);
-        assertThat(calculadora.montoDePartes(10000, 3, 2, 1)).isEqualTo(3333);
+        assertThat(calculadora.montoDePartes(10000, 3, 2, 1)).isEqualTo(3330);
+    }
+
+    @Test
+    @DisplayName("PU-29 RN-17: un precio que no es múltiplo de S/ 0,10 se rechaza")
+    void pu29_precioNoMultiplo() {
+        assertThatThrownBy(() -> calculadora.validarPrecio(1855))
+                .isInstanceOf(ReglaNegocioException.class)
+                .hasMessageContaining("múltiplo de S/ 0,10");
+        assertThatThrownBy(() -> calculadora.prorratear(1005, 2))
+                .isInstanceOf(ReglaNegocioException.class);
+        calculadora.validarPrecio(1850);
+    }
+
+    @Test
+    @DisplayName("PU-30 RN-17: con unidad de cobro de 1 céntimo se recupera el reparto anterior (3,34 · 3,33 · 3,33)")
+    void pu30_unidadConfigurable() {
+        ParametrosNegocio base = ParametrosNegocio.porDefecto();
+        CalculadoraDivision alCentimo = new CalculadoraDivision(new ParametrosNegocio(base.propinasPermitidas(),
+                base.minutosInactividad(), base.intentosPin(), base.minutosBloqueoPin(), base.partesMinimas(),
+                base.partesMaximas(), 1));
+        assertThat(alCentimo.prorratear(1000, 3)).containsExactly(334L, 333L, 333L);
+        assertThat(alCentimo.propina(3330, 5)).isEqualTo(166);
+        assertThatThrownBy(() -> new ParametrosNegocio(base.propinasPermitidas(), 10, 5, 5, 2, 20, 7))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

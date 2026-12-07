@@ -13,7 +13,7 @@
 
   <groupId>pe.sobremesa</groupId>
   <artifactId>sobremesa</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
   <name>SobreMesa</name>
   <description>Division y pago de la cuenta de un restaurante por comensal</description>
 

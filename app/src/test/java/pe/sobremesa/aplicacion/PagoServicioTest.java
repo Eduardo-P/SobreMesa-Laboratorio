@@ -88,7 +88,7 @@ class PagoServicioTest {
         cuenta.setTotalCentimos(8100);
         lucia = new Comensal(cuenta, "Lucía", 1, AHORA);
         ReflectionTestUtils.setField(lucia, "id", 1L);
-        ItemCuenta menu = new ItemCuenta(cuenta, new Plato("Menú ejecutivo", "Platos", 1834, false));
+        ItemCuenta menu = new ItemCuenta(cuenta, new Plato("Menú ejecutivo", "Platos", 1830, false));
         marca = new AsignacionItem(menu, lucia);
 
         when(comensales.findById(1L)).thenReturn(Optional.of(lucia));
@@ -102,7 +102,7 @@ class PagoServicioTest {
         });
         when(asignaciones.findByComensalId(1L)).thenReturn(List.of(marca));
         when(division.estado(1L)).thenReturn(new DivisionServicio.EstadoComensal(100L, 7, "EN_DIVISION", "CONSUMO", null,
-                0, 8100, 8100, 1834, 1834, 0, "Lucía", true, false, List.of(), List.of(new DivisionServicio.ComensalEstado("Lucía", "PENDIENTE"))));
+                0, 8100, 8100, 1830, 1830, 0, "Lucía", true, false, List.of(), List.of(new DivisionServicio.ComensalEstado("Lucía", "PENDIENTE"))));
     }
 
     @Test
@@ -114,11 +114,11 @@ class PagoServicioTest {
         Pago pago = servicio.pagar(1L, MedioPago.PASARELA, 0, null, "000000");
 
         assertThat(pago.getEstado()).isEqualTo(EstadoPago.RECHAZADO);
-        assertThat(pago.getMontoCentimos()).isEqualTo(1834);
+        assertThat(pago.getMontoCentimos()).isEqualTo(1830);
         assertThat(cuenta.getEstado()).isEqualTo(EstadoCuenta.EN_DIVISION);
         assertThat(new ControlSaldo().saldo(8100, guardados.stream().map(PagoServicio::vista).toList())).isEqualTo(8100);
         assertThat(marca.isCongelada()).isFalse();
-        verify(pasarela).cobrar(1834, "CTA-100-P500", "000000");
+        verify(pasarela).cobrar(1830, "CTA-100-P500", "000000");
     }
 
     @Test
@@ -130,11 +130,11 @@ class PagoServicioTest {
         Pago pago = servicio.pagar(1L, MedioPago.PASARELA, 10, null, "123456");
 
         assertThat(pago.getEstado()).isEqualTo(EstadoPago.APROBADO);
-        assertThat(pago.getPropinaCentimos()).isEqualTo(183);
+        assertThat(pago.getPropinaCentimos()).isEqualTo(180);
         assertThat(pago.getReferencia()).isEqualTo("SIM-00000001");
         assertThat(cuenta.getEstado()).isEqualTo(EstadoCuenta.EN_PAGO);
         assertThat(marca.isCongelada()).isTrue();
-        verify(pasarela).cobrar(1834 + 183, "CTA-100-P500", "123456");
+        verify(pasarela).cobrar(1830 + 180, "CTA-100-P500", "123456");
     }
 
     @Test

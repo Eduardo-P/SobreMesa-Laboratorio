@@ -8,7 +8,7 @@
     <div class="pasarela">
       <p><span class="sello">Pasarela simulada · no se mueve dinero</span></p>
       <p>Comercio: SobreMesa · <span th:text="'Mesa ' + ${r.mesa}">Mesa 7</span></p>
-      <p>Monto base: <b id="pasarela-monto" th:text="${@vistas.soles(r.porPagarCentimos)}">S/ 18,34</b>
+      <p>Monto base: <b id="pasarela-monto" th:text="${@vistas.soles(r.porPagarCentimos)}">S/ 18,40</b>
          <span th:if="${propina > 0}" th:text="'+ propina ' + ${propina} + ' %'"></span></p>
       <form th:action="@{/c/pago}" method="post">
         <input type="hidden" name="medio" value="PASARELA">

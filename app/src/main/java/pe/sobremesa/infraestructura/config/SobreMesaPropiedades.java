@@ -17,10 +17,11 @@ public record SobreMesaPropiedades(
         int minutosBloqueoPin,
         int partesMinimas,
         int partesMaximas,
-        long latenciaPasarelaMs) {
+        long latenciaPasarelaMs,
+        int unidadCobroCentimos) {
 
     public ParametrosNegocio parametrosNegocio() {
         return new ParametrosNegocio(propinasPermitidas, minutosInactividad, intentosPin, minutosBloqueoPin,
-                partesMinimas, partesMaximas);
+                partesMinimas, partesMaximas, unidadCobroCentimos);
     }
 }

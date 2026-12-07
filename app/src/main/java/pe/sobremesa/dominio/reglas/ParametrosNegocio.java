@@ -12,10 +12,22 @@ public record ParametrosNegocio(
         int intentosPin,
         int minutosBloqueoPin,
         int partesMinimas,
-        int partesMaximas) {
+        int partesMaximas,
+        int unidadCobroCentimos) {
 
-    /** Valores de la línea base ERS 1.0. */
+    /**
+     * RN-17 (CC-03). La unidad de cobro es la moneda más pequeña en circulación (S/ 0,10):
+     * precios, partes y propinas son múltiplos de ella. Debe dividir exactamente a 100.
+     */
+    public ParametrosNegocio {
+        if (unidadCobroCentimos < 1 || 100 % unidadCobroCentimos != 0) {
+            throw new IllegalArgumentException("La unidad de cobro debe dividir exactamente a 100 céntimos: "
+                    + unidadCobroCentimos);
+        }
+    }
+
+    /** Valores de la ERS 1.2 (línea base 1.0 con CC-01 y CC-03). */
     public static ParametrosNegocio porDefecto() {
-        return new ParametrosNegocio(Set.of(0, 5, 10), 10, 5, 5, 2, 20);
+        return new ParametrosNegocio(Set.of(0, 5, 10), 10, 5, 5, 2, 20, 10);
     }
 }

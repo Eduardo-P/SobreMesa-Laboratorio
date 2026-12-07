@@ -37,7 +37,7 @@ class CuentaIT extends BaseE2E {
     }
 
     @Test
-    @DisplayName("CS-07 RF-07 RF-08 Consulta: el comensal entra con alias y PIN, marca 2 ítems y 'Mi parte' muestra 18,34")
+    @DisplayName("CS-07 RF-07 RF-08 Consulta: el comensal entra con alias y PIN, marca 2 ítems y 'Mi parte' muestra 18,40")
     void cs07_consultaMiParte() {
         Mesa mesa = mesaNueva();
         Plato menu = platoNuevo("Menu", 1500, false);
@@ -53,9 +53,9 @@ class CuentaIT extends BaseE2E {
         lucia.marcar(menu.getNombre()).marcar(jarra.getNombre());
         diego.marcar(jarra.getNombre());
         ana.marcar(jarra.getNombre());
-        // la parte de Lucía se actualiza por sondeo: 15,00 + 3,34 (primera en ingresar, RN-01)
-        esperarTexto(lucia.d(), "cuenta-mi-parte", "S/ 18,34");
-        esperarTexto(diego.d(), "cuenta-mi-parte", "S/ 3,33");
+        // la parte de Lucía se actualiza por sondeo: 15,00 + 3,40 (primera en ingresar, RN-01 y RN-17)
+        esperarTexto(lucia.d(), "cuenta-mi-parte", "S/ 18,40");
+        esperarTexto(diego.d(), "cuenta-mi-parte", "S/ 3,30");
         esperarTexto(ana.d(), "cuenta-saldo", "S/ 25,00");
         // RN-02: el menú (no compartible) ya es de Lucía; Diego no puede marcarlo
         WebDriver d = diego.d();
