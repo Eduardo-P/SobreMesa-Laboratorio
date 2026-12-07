@@ -12,5 +12,10 @@ if ($Conjunto -eq "demo") {
 } else {
   $sql = Join-Path $raiz "pruebas\jmeter\perf.sql"; $base = "sobremesa_perf"
 }
-Get-Content -Raw -Encoding UTF8 $sql | docker exec -i sobremesa-db psql -q -v ON_ERROR_STOP=1 -U sobremesa -d $base
+# DEF-03: el archivo se copia al contenedor y psql lo lee directamente. Pasarlo por tuberia desde
+# Windows PowerShell 5.1 lo convierte a la pagina de codigos ANSI y danaba las tildes.
+docker cp $sql sobremesa-db:/tmp/datos.sql
+if ($LASTEXITCODE -ne 0) { throw "No se pudo copiar $sql al contenedor sobremesa-db" }
+docker exec sobremesa-db psql -q -v ON_ERROR_STOP=1 -U sobremesa -d $base -f /tmp/datos.sql
+if ($LASTEXITCODE -ne 0) { throw "psql termino con error al cargar $Conjunto" }
 Write-Host "Datos '$Conjunto' cargados en $base"

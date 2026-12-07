@@ -13,8 +13,9 @@ select n, case when n <= 6 then 4 else 6 end,
 from generate_series(1, 10) n
 on conflict (numero) do nothing;
 
--- 20 platos, 6 compartibles
-insert into plato (nombre, categoria, precio_centimos, compartible) values
+-- 20 platos, 6 compartibles. DEF-03: solo se insertan los que no existen, para poder ejecutar el script más de una vez
+insert into plato (nombre, categoria, precio_centimos, compartible)
+select v.nombre, v.categoria, v.precio_centimos, v.compartible from (values
  ('Menú ejecutivo', 'Platos', 1500, false),
  ('Lomo saltado', 'Platos', 2800, false),
  ('Tallarín saltado', 'Platos', 2800, true),
@@ -34,4 +35,6 @@ insert into plato (nombre, categoria, precio_centimos, compartible) values
  ('Café pasado', 'Bebidas', 600, false),
  ('Suspiro limeño', 'Postres', 1200, false),
  ('Mazamorra morada', 'Postres', 800, false),
- ('Helado (2 bolas)', 'Postres', 900, false);
+ ('Helado (2 bolas)', 'Postres', 900, false)
+) as v (nombre, categoria, precio_centimos, compartible)
+where not exists (select 1 from plato p where p.nombre = v.nombre);
